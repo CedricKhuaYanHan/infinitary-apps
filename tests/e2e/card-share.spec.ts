@@ -359,6 +359,8 @@ test("Share opens the panel from the card's menu and the command, and Create lin
       const link = panel(page).locator("[data-share-link-url]");
       await expect(link).toHaveText(/\/c\/[A-Za-z0-9_-]{22}#[A-Za-z0-9_-]{43}$/);
       url = (await link.textContent()) ?? "";
+      // The window's own page may write the clipboard after the service's answer, so the new link is already copied.
+      await expect(panel(page).locator("[data-share-copy]")).toHaveText(m.cardShareCopied());
       expect(copies(service.sent)).toEqual([{ method: "POST", path: "/v1/links" }]);
 
       const { card } = await served(service.address, url);
