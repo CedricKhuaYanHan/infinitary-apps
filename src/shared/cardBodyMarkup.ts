@@ -139,11 +139,12 @@ function isReadingElement(node: SectionNode): node is SectionElement {
 function markSectionRhythm(html: string): string {
   if (!/<(?:h[1-5]|hr|section|article)(?=[\s>/])/i.test(html)) return html;
   const root = parseDocument(html, { withStartIndices: true });
-  const document = root.children.find(
-    (node) => node.type === ElementType.Tag && node.name === "html",
-  );
-  const top = document?.children ?? root.children;
-  const body = top.find((node) => node.type === ElementType.Tag && node.name === "body");
+  const named = (nodes: SectionNode[], name: string) =>
+    nodes.find(
+      (node): node is SectionElement => node.type === ElementType.Tag && node.name === name,
+    );
+  const top = named(root.children, "html")?.children ?? root.children;
+  const body = named(top, "body");
   const marks: { at: number; rhythm: Rhythm }[] = [];
   const add = (node: SectionElement, rhythm: Rhythm) => {
     if (node.startIndex !== null)
