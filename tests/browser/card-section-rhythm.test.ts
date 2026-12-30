@@ -5,8 +5,10 @@ import { commands } from "vitest/browser";
 import {
   buildPrototypeSrcdoc,
   cardBodyMarkup,
+  cardStylesheet,
   INSET_SPACER,
 } from "../../src/renderer/src/cards/prototypeSrcdoc";
+import { sharePreviewPage } from "../../src/renderer/src/cards/share/previewPage";
 import { frameStylesheet } from "../../src/renderer/src/plugins/frames/frameStylesheet";
 
 /**
@@ -219,6 +221,44 @@ test("change bars and hidden parts start no section", async () => {
   await card(body, 520, marks);
   expect(await rhythm("first")).toEqual(FIRST);
   expect(await rhythm("next")).toEqual(SECTION);
+});
+
+test("a shared report keeps its section line and a styled revision keeps its own layout", async () => {
+  const report = `<p>One draft is ready to move.</p><h2 id="next">Where the draft goes</h2><p>Keep it on the home computer.</p>`;
+  await drawn(buildPrototypeSrcdoc(report, "dark", [], "", true));
+  expect.soft(await rhythm("next"), "ordinary shared report").toEqual(SECTION);
+
+  const preview = `<style>p { font-size: 14px; }</style>${report}`;
+  const marks = [preview.indexOf("<p>One draft")];
+  await card(preview, 520, marks);
+  expect.soft(await rhythm("next"), "marked styled preview").toEqual(NONE);
+
+  await drawn(
+    buildFrameDocument({
+      csp: SRCDOC_FRAME_CSP,
+      theme: "dark",
+      style: cardStylesheet(),
+      html: sharePreviewPage({ title: "Draft storage", html: cardBodyMarkup(report).html }),
+    }),
+  );
+  expect(await rhythm("next"), "Share panel preview").toEqual(NONE);
+});
+
+test("hidden parts do not break a rule or start an opening section", async () => {
+  await card(`<p>Library hours change on Friday.</p><hr id="rule"><p hidden>Staff notes.</p>
+    <h2 id="after-rule">Friday hours</h2><p>Open until four.</p>
+    <section><p hidden>Staff notes.</p><h3 id="wrapped">Weekend hours</h3><p>Open from ten to two.</p></section>`);
+  expect(await rhythm("rule")).toMatchObject({ line: 1 });
+  expect
+    .soft(await rhythm("after-rule"), "heading after the explicit rule")
+    .toMatchObject({ line: 0, under: 0 });
+  expect
+    .soft(await rhythm("wrapped"), "first visible heading in a later section")
+    .toMatchObject({ line: 1, under: UNDER });
+
+  await card(`<section> </section><section hidden><p>Staff notes.</p></section>
+    <section><p hidden>Staff notes.</p></section><section id="opening"><p>The reading room opens at ten.</p></section>`);
+  expect(await rhythm("opening")).toMatchObject({ line: 0, under: 0 });
 });
 
 test("an author's own style wins, and a preview keeps its author's layout", async () => {
