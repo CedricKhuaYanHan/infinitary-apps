@@ -156,6 +156,62 @@ export const CARD_TABLE_STYLE = `
   :where(${FLOW_TABLE})::before { content: ""; display: table-caption; inline-size: 100cqi; }
 `;
 
+/** A box the reading flow runs through: a section or article directly in the body with no look of its own. */
+const SECTION_BOX = ":is(section, article):not([class], [style])";
+/** A body read as prose: a preview's own sheet, script or canvas lays out its own page. */
+const SECTION_BODY = `${TABLE_BODY}:not(:has(:is(script, canvas):not(figure *)))`;
+const SECTION_FLOW = `:is(${SECTION_BODY}, ${SECTION_BODY} > ${SECTION_BOX})`;
+/** Something the reader sees, never the app's spacer, bars or stamp, or a part that draws nothing. */
+const SECTION_CONTENT =
+  ":not(style, script, template, [hidden], [data-inf-inset], [data-inf-bars])";
+/** Directly under a heading or a rule, which it stays with: one line, never two. */
+const SECTION_JOINED = ":is(h1, h2, h3, h4, h5, h6, hr) + *";
+/** What starts after earlier content: a part of the flow, or the first part of a section that does. */
+const SECTION_START = `:is(
+    ${SECTION_FLOW} > ${SECTION_CONTENT} ~ :not(${SECTION_JOINED}),
+    ${SECTION_BODY} > ${SECTION_CONTENT} ~ ${SECTION_BOX}:not(${SECTION_JOINED}) > :first-child
+  )`;
+/** A section after another that no heading of its own opens. */
+const SECTION_UNHEADED = `${SECTION_BODY} > :is(section, article) + ${SECTION_BOX}:not(:has(> :is(h1, h2, h3, h4, h5):first-child))`;
+/** The parts CARD_INSET_STYLE leaves beside the risk chart: those up to the body's second heading. */
+const BESIDE_INSET =
+  "[data-inf-inset] ~ :nth-child(-n + 2 of :is(h1, h2, h3, h4, h5, h6, :has(:is(h1, h2, h3, h4, h5, h6))))";
+const SECTION_LINE =
+  "margin-block-start: var(--space-5); border-block-start: 1px solid var(--line-1); padding-block-start: var(--space-4);";
+
+/**
+ * A card's section rhythm (#1389): an h1, h2 or h3 after earlier content
+ * starts a section under space and a hairline, an h4 or h5 a subsection under
+ * space alone, and an hr draws the same hairline. Only in the reading flow,
+ * the one a maximized card widens (FLOW below): a heading in a fold, panel,
+ * question, row or grid keeps to its box.
+ *
+ * Unheaded sections under a heading are its parts, such as a merge card's
+ * views under Before and after, so they part by space alone.
+ *
+ * The line is the heading's own border, so the heading takes the card's width
+ * and its padding keeps its words to the measure. Beside the risk chart it is
+ * a flow root, which keeps the line clear of the chart. A rule weighs one
+ * element at most, what the base heading rule it answers weighs, so a style
+ * on the element or a theme's rule wins.
+ */
+export const CARD_SECTION_STYLE = `
+  :is(h1, h2, h3):where(${SECTION_START}) {
+    ${SECTION_LINE}
+    max-width: none; padding-inline-end: max(0px, calc(100% - 66ch));
+  }
+  :is(h1, h2, h3):where(${BESIDE_INSET}, ${BESIDE_INSET} > *):where(${SECTION_START}) {
+    display: flow-root; padding-inline-end: max(0px, calc(100% - 66ch - var(--inf-inset-width, 0px)));
+  }
+  :is(h4, h5):where(${SECTION_START}) { margin-block-start: var(--space-4); }
+  :where(${SECTION_FLOW} > hr) { border: 0; border-block-start: 1px solid var(--line-1); margin-block: 0 var(--space-4); }
+  :where(hr):where(${SECTION_START}) { margin-block-start: var(--space-5); }
+  :where(${SECTION_UNHEADED}) { ${SECTION_LINE} }
+  :where(:is(h1, h2, h3) ~ *):where(${SECTION_UNHEADED}) {
+    margin-block-start: var(--space-4); border-block-start: 0; padding-block-start: 0;
+  }
+`;
+
 /**
  * The widest a maximized card lets a picture group, a table or code grow
  * (INF-10197's approved plan, question 4, Widen).
@@ -346,9 +402,9 @@ export const AFTER_MERGE_STYLE = `
 
 let cardStyle: string | undefined;
 
-/** The design system's stylesheet and the card's measure; a body's own `<style>` rides its markup. */
+/** The design system's stylesheet, the card's measure and its section rhythm; a body's own `<style>` rides its markup. */
 export function cardStylesheet(): string {
-  cardStyle ??= `${frameStylesheet()}\n${CARD_MEASURE_STYLE}\n${CARD_TABLE_STYLE}\n${CARD_CHANGES_STYLE}\n${CARD_INSET_STYLE}\n${AFTER_MERGE_STYLE}\n${REVISION_HIGHLIGHT_STYLE}\n${CARD_MAXIMIZED_STYLE}`;
+  cardStyle ??= `${frameStylesheet()}\n${CARD_MEASURE_STYLE}\n${CARD_TABLE_STYLE}\n${CARD_SECTION_STYLE}\n${CARD_CHANGES_STYLE}\n${CARD_INSET_STYLE}\n${AFTER_MERGE_STYLE}\n${REVISION_HIGHLIGHT_STYLE}\n${CARD_MAXIMIZED_STYLE}`;
   return cardStyle;
 }
 
