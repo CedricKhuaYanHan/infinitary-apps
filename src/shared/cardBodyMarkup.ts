@@ -157,16 +157,20 @@ function markSectionRhythm(html: string): string {
     else if (starts && SECTION_HEADINGS.has(node.name)) add(node, "section");
     else if (starts && SUBSECTION_HEADINGS.has(node.name)) add(node, "subsection");
   };
-  let previous: SectionElement | undefined;
+  let previousBox: SectionElement | undefined;
+  let previousPart: SectionElement | undefined;
   let underHeading = false;
   for (const node of (body?.children ?? top).filter(isReadingElement)) {
-    const starts = startsAfter(previous);
+    const starts = startsAfter(previousPart);
     if (SECTION_BOXES.has(node.name) && !("class" in node.attribs || "style" in node.attribs)) {
       const visible = node.children.filter(isReadingElement);
       const first = visible[0]?.name;
+      // A rule at either edge already separates the boxes; the wrapper must not draw another line.
       if (
-        previous &&
-        SECTION_BOXES.has(previous.name) &&
+        previousBox &&
+        SECTION_BOXES.has(previousBox.name) &&
+        previousPart?.name !== "hr" &&
+        first !== "hr" &&
         !(first && (SECTION_HEADINGS.has(first) || SUBSECTION_HEADINGS.has(first)))
       ) {
         add(node, underHeading ? "subsection" : "section");
@@ -174,11 +178,13 @@ function markSectionRhythm(html: string): string {
       for (const [i, child] of visible.entries()) {
         space(child, i === 0 ? starts : startsAfter(visible[i - 1]));
       }
+      previousPart = visible.at(-1) ?? node;
     } else {
       space(node, starts);
+      previousPart = node;
     }
     underHeading ||= SECTION_HEADINGS.has(node.name);
-    previous = node;
+    previousBox = node;
   }
   // Reverse source order keeps the parser's original positions valid as attributes are inserted.
   for (const { at, rhythm } of marks.reverse()) {

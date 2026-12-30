@@ -161,8 +161,9 @@ const BESIDE_INSET =
   "[data-inf-inset] ~ :nth-child(-n + 2 of :is(h1, h2, h3, h4, h5, h6, :has(:is(h1, h2, h3, h4, h5, h6))))";
 const SECTION_LINE =
   "margin-block-start: var(--space-5); border-block-start: 1px solid var(--line-1); padding-block-start: var(--space-4);";
-// The Share panel nests the same marked markup inside a page of its own.
-const SECTION_FLOW = ":where(body, body > :is(section, article):not([class], [style]))";
+// The Share preview wraps the finished copy without changing its marked reading flow.
+const SECTION_ROOT = ":is(body, body > [data-share-preview-page])";
+const SECTION_FLOW = `:where(${SECTION_ROOT}, ${SECTION_ROOT} > :is(section, article):not([class], [style]))`;
 
 /**
  * A card's section rhythm (#1389): an h1, h2 or h3 after earlier content
@@ -189,12 +190,12 @@ export const CARD_SECTION_STYLE = `
     display: flow-root; padding-inline-end: max(0px, calc(100% - 66ch - var(--inf-inset-width, 0px)));
   }
   ${SECTION_FLOW} > :is(h4, h5):where([data-inf-section-rhythm="subsection"]),
-  :where(body > :is(section, article)[data-inf-section-rhythm="subsection"]) {
+  :where(${SECTION_ROOT} > :is(section, article)[data-inf-section-rhythm="subsection"]) {
     margin-block-start: var(--space-4);
   }
   ${SECTION_FLOW} > :where(hr[data-inf-section-rhythm]) { border: 0; border-block-start: 1px solid var(--line-1); margin-block: 0 var(--space-4); }
   ${SECTION_FLOW} > :where(hr[data-inf-section-rhythm="rule-start"]) { margin-block-start: var(--space-5); }
-  :where(body > :is(section, article)[data-inf-section-rhythm="section"]) { ${SECTION_LINE} }
+  :where(${SECTION_ROOT} > :is(section, article)[data-inf-section-rhythm="section"]) { ${SECTION_LINE} }
 `;
 
 /**

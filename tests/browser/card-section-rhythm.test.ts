@@ -233,15 +233,24 @@ test("a shared report keeps its section line and a styled revision keeps its own
   await card(preview, 520, marks);
   expect.soft(await rhythm("next"), "marked styled preview").toEqual(NONE);
 
-  await drawn(
-    buildFrameDocument({
-      csp: SRCDOC_FRAME_CSP,
-      theme: "dark",
-      style: cardStylesheet(),
-      html: sharePreviewPage({ title: "Draft storage", html: cardBodyMarkup(report).html }),
-    }),
+  const copy = {
+    title: "Draft storage",
+    html: cardBodyMarkup(`${report}
+      <section><h3 id="wrapped-copy">How to open the draft</h3><p>Open it on either computer.</p></section>
+      <section id="unheaded-copy"><p>The draft stays private.</p></section>`).html,
+  };
+  const drawCopy = (html: string) =>
+    drawn(
+      buildFrameDocument({ csp: SRCDOC_FRAME_CSP, theme: "dark", style: cardStylesheet(), html }),
+    );
+  await drawCopy(copy.html);
+  const headings = ["next", "wrapped-copy", "unheaded-copy"];
+  const linkedRhythm = await Promise.all(headings.map(rhythm));
+  expect(linkedRhythm).toEqual([SECTION, SECTION, SUBSECTION]);
+  await drawCopy(sharePreviewPage(copy));
+  expect(await Promise.all(headings.map(rhythm)), "Share preview and the same copy").toEqual(
+    linkedRhythm,
   );
-  expect(await rhythm("next"), "Share panel preview").toEqual(NONE);
 });
 
 test("hidden parts do not break a rule or start an opening section", async () => {
@@ -259,6 +268,20 @@ test("hidden parts do not break a rule or start an opening section", async () =>
   await card(`<section> </section><section hidden><p>Staff notes.</p></section>
     <section><p hidden>Staff notes.</p></section><section id="opening"><p>The reading room opens at ten.</p></section>`);
   expect(await rhythm("opening")).toMatchObject({ line: 0, under: 0 });
+
+  await card(`<section><p>Library hours change on Friday.</p><hr id="closing-rule"></section>
+    <h2 id="direct-after-wrapper">Friday hours</h2><p>Open until four.</p>
+    <article><p>Weekend hours differ.</p><hr id="article-rule"></article>
+    <section><h2 id="wrapped-after-wrapper">Weekend hours</h2><p>Open until two.</p></section>`);
+  for (const id of ["closing-rule", "article-rule"])
+    expect(await rhythm(id), id).toMatchObject({ line: 1 });
+  for (const id of ["direct-after-wrapper", "wrapped-after-wrapper"])
+    expect.soft(await rhythm(id), id).toMatchObject({ line: 0, under: 0 });
+
+  await card(`<section><p>The reading room is open until two.</p></section>
+    <article id="starts-with-rule"><hr id="opening-rule"><p>Ask at the desk about holiday hours.</p></article>`);
+  expect(await rhythm("opening-rule")).toMatchObject({ line: 1 });
+  expect(await rhythm("starts-with-rule")).toMatchObject({ line: 0, under: 0 });
 });
 
 test("an author's own style wins, and a preview keeps its author's layout", async () => {
