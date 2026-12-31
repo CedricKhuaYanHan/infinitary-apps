@@ -10,7 +10,8 @@ import { openSize, openWindow } from "./window";
 
 /**
  * The ask (issue #3395): a new link is on the clipboard at once and its address can be selected, and a person whose
- * free links are all in use ends one in the Share panel instead of being sent to Settings.
+ * free links are all in use ends one in the Share panel instead of being sent to Settings. What the panel says stays
+ * true as links change: its advice to end one, and Copied. Shift+Tab stays inside it (`useModalKeys`).
  */
 
 const TITLE = "Checkout rounds tax twice";
@@ -58,14 +59,25 @@ test("at the limit the Share panel ends another link in place, and a new link is
   bridge.answer("inf:card-links:get", view);
   bridge.answer("inf:card-links:card", { shareable: true, closed: false });
   bridge.answer("inf:cards:seen-update", { ok: true });
-  // The home built the page under the seed's look; the window's card stylesheet changes only how the frame draws it.
+  // The home built the page before any choice and under the seed's look; the window's card stylesheet changes only how
+  // the frame draws it. A later preview names the card's open link, as the core's does.
   const built = home["inf:card-links:preview"] as Extract<
     Answer<"inf:card-links:preview">,
     (...args: never[]) => unknown
   >;
-  bridge.answer("inf:card-links:preview", (cardId, choices, look) =>
-    built(cardId, choices, { ...look, style: "" }),
-  );
+  bridge.answer("inf:card-links:preview", async (cardId, choices, look) => {
+    const answer = await built(cardId, null, { ...look, style: "" });
+    if (!answer.ok) return answer;
+    const link = links.find((one) => one.title === TITLE);
+    return {
+      ok: true,
+      preview: {
+        ...answer.preview,
+        choices: choices ?? answer.preview.choices,
+        ...(link ? { link } : {}),
+      },
+    };
+  });
   // This home has no share service to ask, so it offers no preview for posts.
   bridge.answer("inf:card-links:post", { offered: false });
   bridge.answer("inf:card-links:create", () => {
@@ -73,6 +85,17 @@ test("at the limit the Share panel ends another link in place, and a new link is
     made += 1;
     const link = openLink(`new-${made}`, TITLE);
     hold([...links, link]);
+    return { ok: true, link };
+  });
+  // The service now holds a preview for posts, so the address carries the code that opens it (`CardLinkView.preview`).
+  bridge.answer("inf:card-links:update", (id) => {
+    const link: CardLinkView = {
+      ...openLink(id, TITLE),
+      url: `https://share.example/c/${id}/post-code#key-of-${id}`,
+      version: 2,
+      preview: "kept",
+    };
+    hold(links.map((one) => (one.id === id ? link : one)));
     return { ok: true, link };
   });
   bridge.answer("inf:card-links:end", (id) => {
@@ -98,6 +121,18 @@ test("at the limit the Share panel ends another link in place, and a new link is
     .element(dialog.getByRole("alert"))
     .toHaveTextContent(m.cardShareRefusedOpenLinksHere());
   expect(copied.written).toEqual([]);
+
+  // Section: a link ended in another window makes room, so the advice goes; at the limit again, a press brings it back.
+  const atLimit = links;
+  hold(atLimit.filter((link) => link.id !== "three"));
+  await expect.element(dialog.getByRole("alert")).not.toBeInTheDocument();
+  await expect.element(open).not.toBeInTheDocument();
+  hold(atLimit);
+  await expect.element(open).toBeVisible();
+  await create.click();
+  await expect
+    .element(dialog.getByRole("alert"))
+    .toHaveTextContent(m.cardShareRefusedOpenLinksHere());
 
   // Section: ending one makes room, puts the list away and leaves focus on Create link.
   await open
@@ -126,12 +161,30 @@ test("at the limit the Share panel ends another link in place, and a new link is
   expect(String(getSelection())).toBe("https://share.example/c/new-1#key-of-new-1");
   expect(document.activeElement).toBe(dialog.element());
 
+  // Section: Shift+Tab from there goes to the panel's last control, never to the window behind.
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  await expect
+    .element(dialog.getByRole("button", { name: m.cardShareCopied(), exact: true }))
+    .toHaveFocus();
+
+  // Section: Update link changes the address, which is not copied yet, so Copied turns back into Copy link.
+  await dialog.getByRole("textbox", { name: m.cardShareHideWords(), exact: true }).fill("tax");
+  await userEvent.keyboard("{Enter}");
+  await dialog.getByRole("button", { name: m.cardShareUpdate(), exact: true }).click();
+  await expect
+    .element(
+      dialog.getByText("https://share.example/c/new-1/post-code#key-of-new-1", { exact: true }),
+    )
+    .toBeVisible();
+  const copy = dialog.getByRole("button", { name: m.cardShareCopyLink(), exact: true });
+  await expect.element(copy).toHaveFocus();
+  expect(copied.written).toEqual(["https://share.example/c/new-1#key-of-new-1"]);
+
   // Section: a clipboard that refuses the write leaves Copy link to press, never a false Copied.
   await dialog.getByRole("button", { name: m.cardShareEnd(), exact: true }).click();
   await expect.element(create).toHaveFocus();
   copied.refuse();
   await create.click();
-  const copy = dialog.getByRole("button", { name: m.cardShareCopyLink(), exact: true });
   await expect.element(copy).toHaveFocus();
   await copy.click();
   await expect

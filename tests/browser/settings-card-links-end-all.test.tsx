@@ -8,7 +8,8 @@ import { openSize, openWindow } from "./window";
 
 /**
  * The ask (issue #3395): Settings ends every shared link at once, instead of one by one. It asks first, since ending
- * a link deletes its card, votes and notes.
+ * a link deletes its card, votes and notes. For the same reason it ends only the links its question asked about
+ * (docs/card-links.md, "Open links").
  */
 
 const DAY_MS = 86_400_000;
@@ -27,7 +28,7 @@ const openLink = (id: string): CardLinkView => ({
   showDecision: false,
 });
 
-test("End all links asks first, ends every link, and keeps the ones the share service could not end", async () => {
+test("End all links asks first, ends only the links it asked about, and keeps the ones the share service could not end", async () => {
   const bridge = fakeBridge(freshHome());
   let links = ["one", "two", "three"].map(openLink);
   let reachable = false;
@@ -36,11 +37,16 @@ test("End all links asks first, ends every link, and keeps the ones the share se
     links,
     allowance: { inUse: links.length, links: 10, days: 30 },
   });
+  const hold = (next: CardLinkView[]) => {
+    links = next;
+    bridge.push("inf:card-links", view());
+  };
   bridge.answer("inf:card-links:get", view);
   bridge.answer("inf:card-links:end", (id) => {
     if (id === "two" && !reachable) return { ok: false, refusal: "unreachable" };
-    links = links.filter((link) => link.id !== id);
-    bridge.push("inf:card-links", view());
+    const left = links.filter((link) => link.id !== id);
+    // Another computer makes a link as "five" ends, with "six" still to go.
+    hold(id === "five" ? [...left, openLink("late")] : left);
     return { ok: true };
   });
   await openSize();
@@ -72,6 +78,21 @@ test("End all links asks first, ends every link, and keeps the ones the share se
   await expect.element(endAll).toBeVisible();
   expect(ended()).toEqual([]);
 
+  // Section: a link made elsewhere while the question shows takes the question back and ends nothing; so does one
+  // ended elsewhere, and one of each, which leaves the count the question named unchanged.
+  for (const elsewhere of [
+    ["one", "two", "three", "four"],
+    ["one", "two", "four"],
+    ["one", "two", "three"],
+  ]) {
+    await endAll.click();
+    await expect.element(question).toBeVisible();
+    hold(elsewhere.map(openLink));
+    await expect.element(question).not.toBeInTheDocument();
+    await expect.element(endAll).toHaveFocus();
+  }
+  expect(ended()).toEqual([]);
+
   // Section: a link the service cannot be reached to end stops the rest, which stay listed with the reason.
   await endAll.click();
   await question.getByRole("button", { name: m.settingsSharingCardLinksEndAll() }).click();
@@ -88,5 +109,14 @@ test("End all links asks first, ends every link, and keeps the ones the share se
   expect(ended()).toEqual(["one", "two", "two", "three"]);
   expect(links).toEqual([]);
   await expect.element(endAll).not.toBeInTheDocument();
+
+  // Section: a link made elsewhere while the others are being ended stays open.
+  hold(["five", "six"].map(openLink));
+  await endAll.click();
+  await question.getByRole("button", { name: m.settingsSharingCardLinksEndAll() }).click();
+  await expect.element(question).not.toBeInTheDocument();
+  await expect.element(page.getByText("Card late", { exact: true })).toBeVisible();
+  expect(ended()).toEqual(["one", "two", "two", "three", "five", "six"]);
+  expect(links.map(({ id }) => id)).toEqual(["late"]);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });
