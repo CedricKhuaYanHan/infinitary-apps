@@ -13,28 +13,41 @@ import {
   SettingError,
 } from "./settingRows";
 
+const sameLinks = (one: readonly CardLinkView[], other: readonly CardLinkView[]) =>
+  one.length === other.length && one.every((link) => other.some(({ id }) => id === link.id));
+
 /**
  * Settings → General → Sharing's Card links (docs/card-links.md, "Open links"): every link still open, with Copy link
  * and End link, and End all links once there are two. Ending one deletes its copy, votes and notes from the share
- * service, so End all links asks first, with Keep focused so Enter never ends them.
+ * service, so End all links asks first, with Keep focused so Enter never ends them. The question stands for the links
+ * open as it was asked: one added or gone since takes it back, and a press ends only the links it asked about.
  */
 export function CardLinksSection() {
   const view = useCardLinks();
   const policy = useManagedPolicy();
   const [ending, setEnding] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  /** End all links' question shows. */
-  const [asking, setAsking] = useState(false);
-  /** The links End all links is ending, so its question keeps their count while they go. */
-  const [endingAll, setEndingAll] = useState<readonly CardLinkView[] | null>(null);
+  /** The links End all links' question asks about, while it shows. */
+  const [asked, setAsked] = useState<readonly CardLinkView[] | null>(null);
+  const [endingAll, setEndingAll] = useState(false);
+  const question = useRef<HTMLFieldSetElement>(null);
   const keepButton = useRef<HTMLButtonElement>(null);
   const endAllButton = useRef<HTMLButtonElement>(null);
   const wasAsked = useRef(false);
+  const asking = asked !== null;
   useLayoutEffect(() => {
     if (asking) keepButton.current?.focus();
     else if (wasAsked.current) endAllButton.current?.focus();
     wasAsked.current = asking;
   }, [asking]);
+  const open = view?.links;
+  useLayoutEffect(() => {
+    // The links go one by one while they are being ended, which is no news to the person who asked for it.
+    if (!asked || !open || endingAll || sameLinks(asked, open)) return;
+    // Another computer's change moves focus only when the question held it, never out of a field being typed in.
+    wasAsked.current = question.current?.contains(document.activeElement) ?? false;
+    setAsked(null);
+  }, [asked, open, endingAll]);
   if (!view) return null;
   /** Ends each link in turn; one the service could not end stops the rest, which stay listed. */
   const end = async (links: readonly CardLinkView[]) => {
@@ -58,10 +71,10 @@ export function CardLinksSection() {
     }
   };
   const endAll = async (links: readonly CardLinkView[]) => {
-    setEndingAll(links);
+    setEndingAll(true);
     await end(links);
-    setEndingAll(null);
-    setAsking(false);
+    setEndingAll(false);
+    setAsked(null);
   };
   return (
     <section data-card-links="" style={{ marginTop: SECTION_GAP, display: "grid", gap: ROW_GAP }}>
@@ -120,7 +133,7 @@ export function CardLinksSection() {
                   pending={ending === link.id}
                   disabled={ending !== null}
                   onClick={() => {
-                    setAsking(false);
+                    setAsked(null);
                     void end([link]);
                   }}
                 >
@@ -131,8 +144,9 @@ export function CardLinksSection() {
           ))}
         </ul>
       )}
-      {asking && (endingAll ?? view.links).length > 1 ? (
+      {asked ? (
         <fieldset
+          ref={question}
           aria-label={m.settingsSharingCardLinksEndAll()}
           data-card-links-end-all-ask=""
           style={{
@@ -150,19 +164,19 @@ export function CardLinksSection() {
             if (event.key !== "Escape" || endingAll) return;
             event.preventDefault();
             event.stopPropagation();
-            setAsking(false);
+            setAsked(null);
           }}
         >
           <span style={{ flex: "1 1 24ch", fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>
-            {m.settingsSharingCardLinksEndAllQuestion({ count: (endingAll ?? view.links).length })}
+            {m.settingsSharingCardLinksEndAllQuestion({ count: asked.length })}
           </span>
           <Button
             variant="danger"
             size="sm"
             data-card-links-end-all-confirm=""
-            pending={endingAll !== null}
+            pending={endingAll}
             disabled={ending !== null}
-            onClick={() => void endAll(view.links)}
+            onClick={() => void endAll(asked)}
           >
             {m.settingsSharingCardLinksEndAll()}
           </Button>
@@ -171,8 +185,8 @@ export function CardLinksSection() {
             ref={keepButton}
             variant="secondary"
             size="sm"
-            disabled={endingAll !== null}
-            onClick={() => setAsking(false)}
+            disabled={endingAll}
+            onClick={() => setAsked(null)}
           >
             {m.settingsRunbooksRemoveKeep()}
           </Button>
@@ -187,7 +201,7 @@ export function CardLinksSection() {
             disabled={ending !== null}
             onClick={() => {
               setError(null);
-              setAsking(true);
+              setAsked(view.links);
             }}
           >
             {m.settingsSharingCardLinksEndAll()}
