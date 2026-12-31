@@ -87,9 +87,10 @@ export function SharePanelHost() {
 /**
  * The Share panel (docs/card-links.md, "The Share panel"; design skill `components/cards/SharePanel.prompt.md`):
  * the finished page, the private details found, the words the author hides, pictures left out, the name people see,
- * what stays on this computer and how long the link lasts. Nothing leaves until Create link, or Update link on a card
- * already shared; every other control only builds the preview again. The one part anyone who sees the link can read
- * without its key is the preview for posts and chats, drawn beside its switch (`SharePosts`).
+ * what stays on this computer and how long the link lasts. Nothing of the card leaves until Create link, or Update link
+ * on a card already shared: a choice only builds the preview again. Two controls act at the share service at once: End
+ * link, on this card's link or an open one listed at the limit, and Show what I decide. The one part anyone who sees
+ * the link can read without its key is the preview for posts and chats, drawn beside its switch (`SharePosts`).
  */
 export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () => void }) {
   const root = useRef<HTMLDivElement>(null);
@@ -272,6 +273,21 @@ export function SharePanel({ cardId, onClose }: { cardId: string; onClose: () =>
       setBusy(null);
     }
   };
+
+  // A refusal at the limit stands while the service counts more open links than the app does. It goes once an update
+  // leaves more room than the one before it: a link ended somewhere, or the limit lifted.
+  const room = live
+    ? live.allowance.unlimited
+      ? Number.POSITIVE_INFINITY
+      : live.allowance.links - live.allowance.inUse
+    : null;
+  const lastRoom = useRef(room);
+  useEffect(() => {
+    const before = lastRoom.current;
+    lastRoom.current = room;
+    if (room === null || before === null || room <= before) return;
+    setRefusal((now) => (now === "open-links" ? null : now));
+  }, [room]);
 
   // The live view follows every create, end and expiry from any window; the preview's copy is as it was when built.
   const allowance = live?.allowance ?? preview?.allowance;

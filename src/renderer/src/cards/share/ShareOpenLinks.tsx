@@ -3,6 +3,28 @@ import { formatDate } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useId } from "react";
 import { Button } from "../../design";
+import { useCutWords } from "../../design/core/overflowTitle";
+
+/** A title takes a second line, then is cut, with the whole of it on rest: End link is pressed on its word. */
+function LinkTitle({ id, title }: { id: string; title: string }) {
+  const cut = useCutWords(title);
+  return (
+    <span
+      {...cut}
+      id={id}
+      style={{
+        color: "var(--fg-1)",
+        display: "-webkit-box",
+        WebkitBoxOrient: "vertical",
+        WebkitLineClamp: 2,
+        overflow: "hidden",
+        overflowWrap: "anywhere",
+      }}
+    >
+      {title}
+    </span>
+  );
+}
 
 /**
  * The open links the Share panel lists once every free link is in use (docs/card-links.md, "The Share panel"), each
@@ -40,17 +62,7 @@ export function ShareOpenLinks({
           }}
         >
           <span style={{ minWidth: 0, display: "grid" }}>
-            <span
-              id={`${id}-${link.id}`}
-              style={{
-                color: "var(--fg-1)",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {link.title}
-            </span>
+            <LinkTitle id={`${id}-${link.id}`} title={link.title} />
             <span style={{ color: "var(--fg-3)" }}>
               {m.settingsSharingCardLinkUntil({
                 date: formatDate(link.expiresAt, { month: "long", day: "numeric" }),
