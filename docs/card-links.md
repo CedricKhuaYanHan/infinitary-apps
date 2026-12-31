@@ -218,10 +218,14 @@ The panel shows, top to bottom:
    whose still picture the page shows.
 8. How long the link lasts, and the free links in use, without a limit when the service counts none ("The allowance"); in the first week, the smaller allowance and when it grows.
    The Link lasts list keeps the lengths past the first week's allowance, unavailable and naming the day the week ends, or saying they open after the first week before the first link has started it (`ShareDaysSelect`).
-   While every free link is in use and the card has none of its own,
+   While every free link is in use,
+   or the service refused a new one for that,
+   and the card has none of its own,
    the open links are listed under that line,
    each with End link (`ShareOpenLinks`),
    so the author makes room without leaving the panel.
+   That refusal goes once a link ends in any window or the limit lifts,
+   and stands while the service still counts more open links than the app does.
    Create link stays open there, since only the service knows whether it still counts this first mate's links ("The allowance").
 
 Each choice builds the preview again; none sends.
@@ -344,7 +348,7 @@ End link deletes the copy, its preview, votes and notes from the service; a link
 ### Open links
 
 Settings → General lists every open link under Card links, below Sharing, with Copy link and End link.
-With two or more open, End all links asks first, then ends each in turn; one the service could not end stops the rest, which stay listed with the reason.
+With two or more open, End all links asks first about the links then open, then ends each of those in turn; a link made or ended elsewhere while the question shows takes the question back, so no link ends that it did not ask about; one the service could not end stops the rest, which stay listed with the reason.
 Reset Infinitary ends every open link first, and its question says how many; a link the service cannot be reached to end lasts until its days pass.
 Purge task data ends the links of the cards it removes.
 The links, their owner keys and link keys are kept in `firstmate.db` (docs/saved-data-compatibility.md, "Card links"); a link past its days is forgotten.

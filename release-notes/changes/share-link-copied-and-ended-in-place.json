@@ -11,7 +11,7 @@
         "light": "share-link-copied-and-ended-in-place-light.webp",
         "alt": "The end of a card's Share panel with 3 of 3 free links in use: the three open links listed by card title and last day, each with an End link button, above Close and Create link"
       },
-      "noDocsSite": "The page on sharing a card still describes every step correctly: Copy link and End link work as it says.",
+      "docsSite": ["settings", "share-a-card"],
       "provenance": {
         "origin": "change"
       }

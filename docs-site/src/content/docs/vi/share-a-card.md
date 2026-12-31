@@ -43,7 +43,9 @@ Bảng chỉ đưa ra mục này khi dịch vụ chia sẻ của chúng tôi nh�
 
 ## Sau khi chia sẻ {#after-you-share}
 
-Nhấn **Sao chép liên kết** và gửi liên kết theo cách bạn muốn.
+Trên máy tính, **Tạo liên kết** cũng sao chép liên kết mới, và nút khi đó ghi **Đã sao chép**: hãy gửi liên kết theo cách bạn muốn.
+Khi nút ghi **Sao chép liên kết**, hãy nhấn nút để sao chép liên kết.
+Nhấp một lần vào địa chỉ của liên kết để chọn toàn bộ địa chỉ.
 Trên điện thoại, **Tạo liên kết** mở bảng chia sẻ của chính điện thoại.
 
 - **Cập nhật liên kết** gửi phiên bản hiện tại của thẻ, khi thẻ thay đổi sau lúc bạn chia sẻ. Trang sẽ ghi là đã được cập nhật.
@@ -51,6 +53,7 @@ Trên điện thoại, **Tạo liên kết** mở bảng chia sẻ của chính 
 - **Hiện quyết định của tôi**: khi bạn trả lời thẻ, bình chọn đóng lại và trang chỉ ghi là bạn đã quyết định. Bật mục này để hiện cả điều bạn đã chọn. Một khi đã hiện, nó vẫn được hiện.
 
 Cài đặt → **Chung** liệt kê mọi liên kết đang mở trong **Liên kết thẻ**, bên dưới **Chia sẻ**, nơi bạn có thể sao chép hoặc kết thúc từng liên kết.
+Khi có từ hai liên kết đang mở trở lên, **Kết thúc mọi liên kết** kết thúc tất cả sau khi bạn xác nhận.
 **Đặt lại Infinitary** kết thúc mọi liên kết đang mở trước tiên, và **Xóa sạch dữ liệu tác vụ** kết thúc liên kết của các thẻ mà nó xóa.
 
 ## Những gì người có liên kết có thể làm {#what-people-with-the-link-can-do}
@@ -75,6 +78,7 @@ Những gì mọi người viết chỉ đến các cửa sổ và điện tho�
 
 Hiện tại việc chia sẻ là miễn phí, trong giới hạn: tối đa 10 liên kết đang mở, mỗi liên kết dùng được tối đa 30 ngày.
 Trong tuần đầu tiên bạn chia sẻ, giới hạn là 3 liên kết, mỗi liên kết tối đa 7 ngày; bảng Chia sẻ sẽ cho biết khi nào giới hạn tăng lên.
+Khi mọi liên kết miễn phí đều đang được dùng, bảng Chia sẻ trên máy tính liệt kê các liên kết đang mở của bạn, mỗi liên kết có **Kết thúc liên kết**, để bạn kết thúc một liên kết và lấy chỗ.
 
 ## Được niêm phong để chúng tôi không đọc được {#sealed-so-we-cannot-read-it}
 
