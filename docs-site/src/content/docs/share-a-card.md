@@ -53,7 +53,8 @@ On a phone, **Create link** opens the phone's own share sheet.
 - **Show what I decide**: when you answer the card, voting closes and the page says only that you decided. Turn this on to show what you chose too. Once shown, it stays shown.
 
 Settings → **General** lists every open link under **Card links**, below **Sharing**, where you can copy or end each one.
-With two or more open, **End all links** ends them all, once you confirm.
+With two or more open, **End all links** ends them one after another, once you confirm.
+If one cannot be ended, it stops there: that link and the ones after it stay open, and you can try again.
 **Reset Infinitary** ends every open link first, and **Purge task data** ends the links of the cards it removes.
 
 ## What people with the link can do

@@ -53,7 +53,8 @@ Auf einem Telefon öffnet **Link erstellen** das Teilen-Menü des Telefons.
 - **Meine Entscheidung zeigen**: Wenn du die Karte beantwortest, endet die Abstimmung, und die Seite sagt nur, dass du entschieden hast. Schalte das ein, um auch zu zeigen, was du gewählt hast. Einmal gezeigt, bleibt es sichtbar.
 
 Einstellungen → **Allgemein** listet jeden offenen Link unter **Kartenlinks** unterhalb von **Teilen** auf, wo du jeden kopieren oder beenden kannst.
-Sind zwei oder mehr offen, beendet **Alle Links beenden** sie alle, sobald du bestätigst.
+Sind zwei oder mehr offen, beendet **Alle Links beenden** sie nacheinander, sobald du bestätigst.
+Lässt sich einer nicht beenden, hört es dort auf: Dieser Link und die danach bleiben offen, und du kannst es noch einmal versuchen.
 **Infinitary zurücksetzen** beendet zuerst jeden offenen Link, und **Aufgabendaten endgültig löschen** beendet die Links der Karten, die es entfernt.
 
 ## Was Leute mit dem Link tun können {#what-people-with-the-link-can-do}

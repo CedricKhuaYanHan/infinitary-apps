@@ -53,7 +53,8 @@ Sur un téléphone, **Créer le lien** ouvre la feuille de partage du téléphon
 - **Afficher ma décision** : quand vous répondez à la carte, le vote est clos et la page indique seulement que vous avez décidé. Activez cette option pour montrer aussi ce que vous avez choisi. Une fois affiché, cela le reste.
 
 Réglages → **Général** liste chaque lien actif sous **Liens de carte**, sous **Partage**, où vous pouvez copier chacun ou y mettre fin.
-Quand deux liens ou plus sont actifs, **Mettre fin à tous les liens** met fin à tous, une fois que vous avez confirmé.
+Quand deux liens ou plus sont actifs, **Mettre fin à tous les liens** y met fin l’un après l’autre, une fois que vous avez confirmé.
+S’il est impossible de mettre fin à l’un d’eux, l’opération s’arrête là : ce lien et les suivants restent actifs, et vous pouvez réessayer.
 **Réinitialiser Infinitary** met d’abord fin à chaque lien actif, et **Effacer les données des tâches** met fin aux liens des cartes qu’il supprime.
 
 ## Ce que peuvent faire les personnes qui ont le lien {#what-people-with-the-link-can-do}

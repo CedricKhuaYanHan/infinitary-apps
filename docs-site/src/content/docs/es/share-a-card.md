@@ -53,7 +53,8 @@ En un teléfono, **Crear enlace** abre el menú para compartir del propio teléf
 - **Mostrar lo que decida**: cuando respondes la tarjeta, la votación se cierra y la página solo dice que decidiste. Activa esto para mostrar también lo que elegiste. Una vez mostrado, sigue visible.
 
 Configuración → **General** lista cada enlace abierto en **Enlaces de tarjetas**, debajo de **Compartir**, donde puedes copiar o terminar cada uno.
-Con dos o más abiertos, **Terminar todos los enlaces** los termina todos cuando lo confirmas.
+Con dos o más abiertos, **Terminar todos los enlaces** los termina uno tras otro cuando lo confirmas.
+Si uno no se puede terminar, se detiene ahí: ese enlace y los siguientes siguen abiertos, y puedes intentarlo de nuevo.
 **Restablecer Infinitary** termina primero cada enlace abierto, y **Eliminar los datos de las tareas** termina los enlaces de las tarjetas que quita.
 
 ## Lo que puede hacer quien tiene el enlace {#what-people-with-the-link-can-do}

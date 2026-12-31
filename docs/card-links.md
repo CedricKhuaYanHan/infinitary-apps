@@ -348,7 +348,13 @@ End link deletes the copy, its preview, votes and notes from the service; a link
 ### Open links
 
 Settings → General lists every open link under Card links, below Sharing, with Copy link and End link.
-With two or more open, End all links asks first about the links then open, then ends each of those in turn; a link made or ended elsewhere while the question shows takes the question back, so no link ends that it did not ask about; one the service could not end stops the rest, which stay listed with the reason.
+With two or more open,
+End all links asks first about the links then open,
+then ends each of those in turn;
+a link made or ended elsewhere while the question shows takes the question back,
+so no link ends that it did not ask about;
+one the service could not end stops the rest,
+which stay listed with the reason.
 Reset Infinitary ends every open link first, and its question says how many; a link the service cannot be reached to end lasts until its days pass.
 Purge task data ends the links of the cards it removes.
 The links, their owner keys and link keys are kept in `firstmate.db` (docs/saved-data-compatibility.md, "Card links"); a link past its days is forgotten.

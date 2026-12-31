@@ -53,7 +53,8 @@ Trên điện thoại, **Tạo liên kết** mở bảng chia sẻ của chính 
 - **Hiện quyết định của tôi**: khi bạn trả lời thẻ, bình chọn đóng lại và trang chỉ ghi là bạn đã quyết định. Bật mục này để hiện cả điều bạn đã chọn. Một khi đã hiện, nó vẫn được hiện.
 
 Cài đặt → **Chung** liệt kê mọi liên kết đang mở trong **Liên kết thẻ**, bên dưới **Chia sẻ**, nơi bạn có thể sao chép hoặc kết thúc từng liên kết.
-Khi có từ hai liên kết đang mở trở lên, **Kết thúc mọi liên kết** kết thúc tất cả sau khi bạn xác nhận.
+Khi có từ hai liên kết đang mở trở lên, **Kết thúc mọi liên kết** kết thúc lần lượt từng liên kết sau khi bạn xác nhận.
+Nếu không thể kết thúc một liên kết, việc này dừng tại đó: liên kết đó và các liên kết sau nó vẫn mở, và bạn có thể thử lại.
 **Đặt lại Infinitary** kết thúc mọi liên kết đang mở trước tiên, và **Xóa sạch dữ liệu tác vụ** kết thúc liên kết của các thẻ mà nó xóa.
 
 ## Những gì người có liên kết có thể làm {#what-people-with-the-link-can-do}

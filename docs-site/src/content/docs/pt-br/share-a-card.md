@@ -53,7 +53,8 @@ Num celular, **Criar link** abre o menu de compartilhamento do próprio celular.
 - **Mostrar o que eu decidir**: quando você responde ao cartão, a votação se encerra e a página diz só que você decidiu. Ative isto para mostrar também o que você escolheu. Depois de mostrado, continua mostrado.
 
 Ajustes → **Geral** lista cada link aberto em **Links de cartões**, abaixo de **Compartilhamento**, onde você pode copiar ou encerrar cada um.
-Com dois ou mais abertos, **Encerrar todos os links** encerra todos, depois que você confirma.
+Com dois ou mais abertos, **Encerrar todos os links** encerra um após o outro, depois que você confirma.
+Se não for possível encerrar um deles, a ação para ali: esse link e os seguintes continuam abertos, e você pode tentar de novo.
 **Redefinir o Infinitary** encerra antes todos os links abertos, e **Excluir dados das tarefas** encerra os links dos cartões que remove.
 
 ## O que quem tem o link pode fazer {#what-people-with-the-link-can-do}
